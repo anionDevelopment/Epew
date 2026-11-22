@@ -11,7 +11,7 @@ Epew is a commandline-tool.
 There is no gui.
 The main-advantage of epew is to be used when
 
-- it is difficult to pass special characters (backslashs, quotes, etc.) from commandline to another program (use epew with the `--ArgumentIsBase64Encoded`-switch).
+- it is difficult to pass special characters (backslashes, quotes, etc.) from commandline to another program (use epew with the `--ArgumentIsBase64Encoded`-switch).
 - it is difficult to get stdout, stderr or the exitcode of the program (use epew with the `--StdOutFile`- or `--StdErrFile`- or `--ExitCodeFile`-switch).
 - you want to have a simple timeout when running a program (use epew with the `--TimeoutInMilliseconds`-switch).
 - you want to print the output to the console but also log the output into a file when running a program. Both (console and logfile) can of course have timestamps and a distinction between stderr and stdout.
@@ -52,7 +52,7 @@ Copyright (C) 2020 Marius Göcke
   -a, --Argument                    Argument for the program which should be
                                     executed
 
-  -b, --ArgumentIsBase64Encoded     (Default: false) Specifiy whether Argument
+  -b, --ArgumentIsBase64Encoded     (Default: false) Specify whether Argument
                                     is base64-encoded
 
   -w, --Workingdirectory            Workingdirectory for the program which
@@ -77,7 +77,7 @@ Copyright (C) 2020 Marius Göcke
                                     program
 
   -d, --TimeoutInMilliseconds       (Default: 2147483647) Maximal duration of
-                                    the execution process before it will by
+                                    the execution process before it will be
                                     aborted by epew
 
   -t, --Title                       Title for the execution-process
@@ -131,7 +131,7 @@ See the [Changelog-folder](./Other/Resources/Changelog).
 
 Contributions are always welcome.
 
-This product has the contribution-requirements defines by [DefaultOpenSourceContributionProcess](https://projects.aniondev.de/PublicProjects/Common/ProjectTemplates/-/blob/main/Conventions/Contributing/DefaultOpenSourceContributionProcess/DefaultOpenSourceContributionProcess.md).
+This product has the contribution-requirements defined by [DefaultOpenSourceContributionProcess](https://projects.aniondev.de/PublicProjects/Common/ProjectTemplates/-/blob/main/Conventions/Contributing/DefaultOpenSourceContributionProcess/DefaultOpenSourceContributionProcess.md).
 
 ## Repository-structure
 

@@ -19,10 +19,10 @@ namespace Epew.Core.Verbs
         [Option('b', nameof(ArgumentIsBase64Encoded), Required = false, HelpText = "Specifies whether " + nameof(Argument) + " is base64-encoded", Default = false)]
         public bool ArgumentIsBase64Encoded { get; set; }
 
-        [Option('w', nameof(Workingdirectory), Required = false, HelpText = "Workingdirectory for the program which should be executed")]
+        [Option('w', nameof(Workingdirectory), Required = false, HelpText = "Working directory for the program which should be executed")]
         public string Workingdirectory { get; set; }
 
-        [Option('v', nameof(Verbosity), Required = false, HelpText = "Verbosity of " + ProgramStarter.ProgramName + ". The concrete available values are documentated at https://aniondev.github.io/GRYLibraryReference/api/GRYLibrary.Core.Miscellaneous.Verbosity.html", Default = Verbosity.Full)]//TODO fix this link
+        [Option('v', nameof(Verbosity), Required = false, HelpText = "Verbosity of " + ProgramStarter.ProgramName + ". The concrete available values are documented at https://aniondev.github.io/GRYLibraryReference/api/GRYLibrary.Core.Miscellaneous.Verbosity.html", Default = Verbosity.Full)]//TODO fix this link
         public Verbosity Verbosity { get; set; }
 
         [Option('i', nameof(PrintErrorsAsInformation), Required = false, HelpText = "Treat errors as information", Default = false)]
@@ -34,7 +34,7 @@ namespace Epew.Core.Verbs
         [Option('f', nameof(LogFile), Required = false, HelpText = "Logfile for " + ProgramStarter.ProgramName)]
         public string LogFile { get; set; }
 
-        [Option('m', nameof(MaximalLogFileSize), Required = false, Default = (uint)0, HelpText =$"When the log-file-size will be larger {nameof(MaximalLogFileSize)} then the log-file will be rotated.")]
+        [Option('m', nameof(MaximalLogFileSize), Required = false, Default = (uint)0, HelpText =$"When the log-file-size will be larger than {nameof(MaximalLogFileSize)} then the log-file will be rotated.")]
         public uint MaximalLogFileSize { get; set; }
 
         [Option('o', nameof(StdOutFile), Required = false, HelpText = "File for the stdout of the executed program")]
@@ -49,7 +49,7 @@ namespace Epew.Core.Verbs
         [Option('r', nameof(ProcessIdFile), Required = false, HelpText = "File for the process-id of the executed program")]
         public string ProcessIdFile { get; set; }
 
-        [Option('d', nameof(TimeoutInMilliseconds), Required = false, HelpText = "Maximal duration of the execution process before it will by aborted by " + ProgramStarter.ProgramName, Default = int.MaxValue)]
+        [Option('d', nameof(TimeoutInMilliseconds), Required = false, HelpText = "Maximal duration of the execution process before it will be aborted by " + ProgramStarter.ProgramName, Default = int.MaxValue)]
         public int TimeoutInMilliseconds { get; set; } = int.MaxValue;
 
         [Option('t', nameof(Title), Required = false, HelpText = "Title for the execution-process")]
