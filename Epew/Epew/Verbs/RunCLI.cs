@@ -2,6 +2,7 @@ using CommandLine;
 using GRYLibrary.Core.ExecutePrograms;
 using GRYLibrary.Core.Misc;
 using Epew.Core.Helper;
+using System.Collections.Generic;
 
 namespace Epew.Core.Verbs
 {
@@ -55,8 +56,8 @@ namespace Epew.Core.Verbs
         [Option('t', nameof(Title), Required = false, HelpText = "Title for the execution-process")]
         public string? Title { get; set; }
 
-        [Option('n', nameof(NotSynchronous), Required = false, HelpText = "Run the program asynchronously", Default = false)]
-        public bool NotSynchronous { get; set; }
+        [Option('n', nameof(NotSynchronous), Required = false, HelpText = "Run the program asynchronously. The value selects whether the started program is run detached: '" + nameof(NotSynchronous) + " True' runs it detached (fire-and-forget: it keeps running independently and no exitcode or output is captured), '" + nameof(NotSynchronous) + " False' runs it asynchronously but still owned by " + ProgramStarter.ProgramName + ". When this option is omitted the program is run synchronously.")]
+        public bool? NotSynchronous { get; set; }
 
         [Option('l', nameof(LogNamespace), Required = false, HelpText = "Namespace for log", Default = "")]
         public string LogNamespace { get; set; } = string.Empty;
@@ -68,6 +69,9 @@ namespace Epew.Core.Verbs
 
         [Option('h', nameof(HideConsoleWindow), Required = false, HelpText = "Hide console window", Default = false)]
         public bool HideConsoleWindow { get; set; }
+
+        [Option(nameof(EnvironmentVariable), Required = false, HelpText = "Environment-variable for the executed program, given as 'Name=Value'. The variable is applied to the started program on top of the inherited environment (it defines a new variable or overrides an inherited one). This option can be given multiple times to define several variables.")]
+        public IEnumerable<string> EnvironmentVariable { get; set; } = new List<string>();
 
         public override void Accept(IVerbBaseVisitor visitor)
         {
