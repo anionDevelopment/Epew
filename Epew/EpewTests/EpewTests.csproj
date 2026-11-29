@@ -11,10 +11,11 @@
     <PreserveCompilationContext>false</PreserveCompilationContext>
     <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <NuGetAuditMode>all</NuGetAuditMode>
     <Copyright>Copyright © 2026 Marius Göcke</Copyright>
     <Description>EpewTests is the test-project for Epew.</Description>
-    <PackageProjectUrl>https://github.com/anionDev/Epew</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/anionDev/Epew.git</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/anionDevelopment/Epew</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/anionDevelopment/Epew.git</RepositoryUrl>
     <RootNamespace>Epew.Tests</RootNamespace>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <Nullable>enable</Nullable>
@@ -63,14 +64,19 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="GRYLibrary" Version="[2.0.31]" />
+    <PackageReference Include="GRYLibrary" Version="[2.1.9]" />
     <PackageReference Include="Microsoft.CodeCoverage" Version="[18.0.1]" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="[10.0.8]" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="[10.0.8]" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="[10.0.8]" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="[10.0.13]" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="[10.0.13]" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="[10.0.13]" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="[18.0.1]" />
     <PackageReference Include="Moq" Version="[4.20.72]" />
     <PackageReference Include="MSTest.TestAdapter" Version="[4.1.0]" />
     <PackageReference Include="MSTest.TestFramework" Version="[4.1.0]" />
   </ItemGroup>
+  <Target Name="DisableCompileTimeOpenApiXmlGenerator" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Filename)' == 'Microsoft.AspNetCore.OpenApi.SourceGenerators'" />
+    </ItemGroup>
+  </Target>
 </Project>

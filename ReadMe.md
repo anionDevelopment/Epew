@@ -4,7 +4,7 @@ Epew (ExternalProgramExecutionWrapper) is a tool to wrap program-calls with some
 It is something like a wrapper or a shim to be able to add timestamps to the output, write output to files, and to add some more functionalities.
 Due to the possibility to encode arguments for program-calls in base64 Epew is especially helpful when you want to run a program with some arguments which contain every kind of escape-character which should not be escaped but simply be passed to the executed program.
 Adding a timeout is also of course possible.
-Epew is available for Windows and Linux.
+Epew is available for Windows, Linux and macOS.
 If you do not know the full path of the program, Epew of course uses the `PATH`-environment-variable to find the desired program, and this also works with some tricky cmd-tools like npm on Windows.
 
 Epew is a commandline-tool.
@@ -18,12 +18,12 @@ The main-advantage of epew is to be used when
 
 Other features:
 
-- epew is available for Linux and Windows.
+- epew is available for Linux, Windows and macOS.
 - epew resolves environment-variables. (For example you can set `git` as program instead of `C:\Program Files\Git\cmd\git.exe`. Both variants are working.)
 
 ## Get epew
 
-### Download sourcecode using git (Linux and Windows)
+### Download sourcecode using git (Linux, Windows and macOS)
 
 ```
 git clone https://github.com/anionDevelopment/Epew
@@ -44,27 +44,31 @@ Coming soon.
 ### Arguments
 
 ```
->epew
+>epew RunCLI --help
 Copyright (C) 2020 Marius Göcke
 
   -p, --Program                     Required. Program which should be executed
 
-  -a, --Argument                    Argument for the program which should be
-                                    executed
-
-  -b, --ArgumentIsBase64Encoded     (Default: false) Specify whether Argument
-                                    is base64-encoded
-
-  -w, --Workingdirectory            Workingdirectory for the program which
+  -a, --Argument                    (Default: ) Argument for the program which
                                     should be executed
 
-  -v, --Verbosity                   (Default: Normal) Verbosity of epew
+  -b, --ArgumentIsBase64Encoded     (Default: false) Specifies whether Argument
+                                    is base64-encoded
+
+  -w, --Workingdirectory            Working directory for the program which
+                                    should be executed
+
+  -v, --Verbosity                   (Default: Full) Verbosity of epew
 
   -i, --PrintErrorsAsInformation    (Default: false) Treat errors as information
 
-  -h, --AddLogOverhead              (Default: false) Add log overhead
+  -g, --AddLogOverhead              (Default: false) Add log overhead
 
   -f, --LogFile                     Logfile for epew
+
+  -m, --MaximalLogFileSize          (Default: 0) When the log-file-size will be
+                                    larger than MaximalLogFileSize then the
+                                    log-file will be rotated.
 
   -o, --StdOutFile                  File for the stdout of the executed program
 
@@ -85,9 +89,13 @@ Copyright (C) 2020 Marius Göcke
   -n, --NotSynchronous              (Default: false) Run the program
                                     asynchronously
 
-  -n, --LogNamespace                (Default: ) Namespace for log
+  -l, --LogNamespace                (Default: ) Namespace for log
 
-  -c, --WriteOutputToConsole        (Default: false) Write output to console
+  -u, --User                        Run the program as the given user
+
+  -c, --Password                    Password of the user
+
+  -h, --HideConsoleWindow           (Default: false) Hide console window
 
   --help                            Display this help screen.
 
@@ -95,13 +103,17 @@ Copyright (C) 2020 Marius Göcke
 
 ```
 
+There is also a `RunFile`-verb which runs a program using the arguments specified in a file instead of on the commandline (`epew RunFile --File <path-to-a-file-which-contains-the-commandline-arguments>`). Run `epew RunFile --help` to see its options.
+
 Exitcodes:
 
-2147393801: If no program was executed
+2147393801: If a fatal error occurred
 
-2147393802: If a fatal error occurred
+2147393802: If the arguments can not be parsed
 
-2147393803: If the executed program was aborted due to the given timeout
+2147393803: If no program was executed
+
+2147393804: If the executed program was aborted due to the given timeout
 
 If running synchronously then the exitcode of the executed program will be set as exitcode of epew.
 
