@@ -140,10 +140,11 @@ namespace Epew.Core.Runner
                     RedirectStandardError = true,
                     RedirectStandardOutput = true,
                     TimeoutInMilliseconds = this._Options.TimeoutInMilliseconds,
+                    EnvironmentVariables = ParseEnvironmentVariables(this._Options.EnvironmentVariable),
                 };
-                if(this._Options.NotSynchronous)
+                if(this._Options.NotSynchronous.HasValue)
                 {
-                    externalProgramExecutorConfiguration.WaitingState = new RunAsynchronously();
+                    externalProgramExecutorConfiguration.WaitingState = new RunAsynchronously() { RunDetached = this._Options.NotSynchronous.Value };
                 }
                 else
                 {
@@ -159,7 +160,7 @@ namespace Epew.Core.Runner
                 }
 
                 WriteNumberToFile(this._Options.Verbosity, executionId, this._Title, commandLineExecutionAsString, this._ExternalProgramExecutor.ProcessId, "process-id", this._Options.ProcessIdFile);
-                if(this._Options.NotSynchronous)
+                if(this._Options.NotSynchronous.HasValue)
                 {
                     return 0;
                 }
@@ -178,6 +179,33 @@ namespace Epew.Core.Runner
             catch(Exception exception)
             {
                 this._ProgramStarter._Log.Log($"Error in {ProgramStarter.ProgramName}.", exception);
+            }
+            return result;
+        }
+        /// <summary>
+        /// Parses the <c>Name=Value</c>-entries of the <c>--EnvironmentVariable</c>-option into a map. Each entry is split
+        /// on the first '='; the name must not be empty.
+        /// </summary>
+        /// <exception cref="ArgumentException">
+        /// Will be thrown if an entry does not contain a '=' or has an empty name.
+        /// </exception>
+        private static IDictionary<string, string> ParseEnvironmentVariables(IEnumerable<string> environmentVariableDefinitions)
+        {
+            Dictionary<string, string> result = new();
+            if(environmentVariableDefinitions == null)
+            {
+                return result;
+            }
+            foreach(string environmentVariableDefinition in environmentVariableDefinitions)
+            {
+                int separatorIndex = environmentVariableDefinition.IndexOf('=');
+                if(separatorIndex <= 0)
+                {
+                    throw new ArgumentException($"The environment-variable-definition '{environmentVariableDefinition}' is not valid. The expected format is 'Name=Value' with a non-empty name.");
+                }
+                string name = environmentVariableDefinition.Substring(0, separatorIndex);
+                string value = environmentVariableDefinition.Substring(separatorIndex + 1);
+                result[name] = value;
             }
             return result;
         }
