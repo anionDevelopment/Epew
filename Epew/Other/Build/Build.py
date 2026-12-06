@@ -5,7 +5,7 @@ def build():
     codeunit_folder=tf.get_codeunit_folder()
 
     #usual build
-    tf.build(False)
+    tf.build(False, False)
 
     #deb-file
     tf.tfcps_Tools_General.create_deb_package_for_artifact(codeunit_folder, tf.tfcps_Tools_General.get_constant_value(codeunit_folder, "MaintainerName"),tf.tfcps_Tools_General.get_constant_value(codeunit_folder, "MaintainerEMailAddress"), tf.tfcps_Tools_General.get_constant_value(codeunit_folder, "CodeUnitDescription"))
