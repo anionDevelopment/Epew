@@ -10,9 +10,9 @@
       },
       "GRYLibrary": {
         "type": "Direct",
-        "requested": "[2.1.11, 2.1.11]",
-        "resolved": "2.1.11",
-        "contentHash": "gHT0jX6XXaiGbssNvGrBCTjKgalUQlh7xD7Xo9bDm/9CZDqOKyPZWSi5snv/XICqAYsb7x/dvvviB9cluiW7PQ=="
+        "requested": "[2.1.16, 2.1.16]",
+        "resolved": "2.1.16",
+        "contentHash": "FKNBgg/RFcVCGnd8Ui2qjJLWlYndvl7Xh033Ck+/+cm24biSY5ZTPgQC+YvrkMEGvkn0H/84X7EycqCEmjlFag=="
       },
       "Microsoft.AspNetCore.OpenApi": {
         "type": "Direct",

@@ -24,6 +24,7 @@ namespace Epew.Core.Runner
         private readonly RunCLI _Options;
         private string _Title = null!;
         internal ExternalProgramExecutor _ExternalProgramExecutor = null!;
+        private readonly object _OutputFileWriteLock = new();
         public RunWithArgumentsFromCLI(ProgramStarter programStarter, RunCLI options) : base(programStarter)
         {
             this._Options = options;
@@ -88,7 +89,7 @@ namespace Epew.Core.Runner
                     }
                     else
                     {
-                        throw new ArgumentException($"The specified workingdirectory '{this._Options.Workingdirectory}' does not exist.");
+                        throw new ArgumentException($"The specified working directory '{this._Options.Workingdirectory}' does not exist.");
                     }
                 }
                 if(string.IsNullOrWhiteSpace(this._Options.Program))
@@ -140,26 +141,31 @@ namespace Epew.Core.Runner
                     RedirectStandardError = true,
                     RedirectStandardOutput = true,
                     TimeoutInMilliseconds = this._Options.TimeoutInMilliseconds,
+                    EnvironmentVariables = ParseEnvironmentVariables(this._Options.EnvironmentVariable),
                 };
-                if(this._Options.NotSynchronous)
+                if(this._Options.NotSynchronous.HasValue)
                 {
-                    externalProgramExecutorConfiguration.WaitingState = new RunAsynchronously();
+                    externalProgramExecutorConfiguration.WaitingState = new RunAsynchronously() { RunDetached = this._Options.NotSynchronous.Value };
                 }
                 else
                 {
-                    externalProgramExecutorConfiguration.WaitingState = new RunSynchronously();
+                    externalProgramExecutorConfiguration.WaitingState = new RunSynchronously() { ThrowErrorIfExitCodeIsNotZero = false };
                 }
                 this._ExternalProgramExecutor = new ExternalProgramExecutor(externalProgramExecutorConfiguration)
                 {
                     LogObject = this._ProgramStarter._Log
                 };
+                if(!this._Options.NotSynchronous.HasValue)
+                {
+                    this.RegisterLiveOutputFileWriting();
+                }
                 using(IDisposable subNamespace = this._ProgramStarter._Log.UseSubNamespace(this._Options.LogNamespace))
                 {
                     this._ExternalProgramExecutor.Run();
                 }
 
                 WriteNumberToFile(this._Options.Verbosity, executionId, this._Title, commandLineExecutionAsString, this._ExternalProgramExecutor.ProcessId, "process-id", this._Options.ProcessIdFile);
-                if(this._Options.NotSynchronous)
+                if(this._Options.NotSynchronous.HasValue)
                 {
                     return 0;
                 }
@@ -178,6 +184,33 @@ namespace Epew.Core.Runner
             catch(Exception exception)
             {
                 this._ProgramStarter._Log.Log($"Error in {ProgramStarter.ProgramName}.", exception);
+            }
+            return result;
+        }
+        /// <summary>
+        /// Parses the <c>Name=Value</c>-entries of the <c>--EnvironmentVariable</c>-option into a map. Each entry is split
+        /// on the first '='; the name must not be empty.
+        /// </summary>
+        /// <exception cref="ArgumentException">
+        /// Will be thrown if an entry does not contain a '=' or has an empty name.
+        /// </exception>
+        private static IDictionary<string, string> ParseEnvironmentVariables(IEnumerable<string> environmentVariableDefinitions)
+        {
+            Dictionary<string, string> result = new();
+            if(environmentVariableDefinitions == null)
+            {
+                return result;
+            }
+            foreach(string environmentVariableDefinition in environmentVariableDefinitions)
+            {
+                int separatorIndex = environmentVariableDefinition.IndexOf('=');
+                if(separatorIndex <= 0)
+                {
+                    throw new ArgumentException($"The environment-variable-definition '{environmentVariableDefinition}' is not valid. The expected format is 'Name=Value' with a non-empty name.");
+                }
+                string name = environmentVariableDefinition.Substring(0, separatorIndex);
+                string value = environmentVariableDefinition.Substring(separatorIndex + 1);
+                result[name] = value;
             }
             return result;
         }
@@ -202,6 +235,49 @@ namespace Epew.Core.Runner
                 File.AppendAllLines(file, lines, new UTF8Encoding(false));
             }
         }
+        /// <summary>
+        /// Subscribes to the per-line-events of the <see cref="ExternalProgramExecutor"/> so that each received
+        /// standard-output-line and standard-error-line is appended to its target-file (<see cref="RunCLI.StdOutFile"/>
+        /// respectively <see cref="RunCLI.StdErrFile"/>) at the moment it is received while the program is still running,
+        /// instead of only after the program has terminated.
+        /// </summary>
+        private void RegisterLiveOutputFileWriting()
+        {
+            if(!string.IsNullOrEmpty(this._Options.StdOutFile))
+            {
+                string stdOutFilePath = this._Options.StdOutFile.Trim().ResolveToFullPath();
+                this._ExternalProgramExecutor.StandardOutputLineReceivedEvent += (sender, line) => this.AppendLineToOutputFile(stdOutFilePath, line);
+            }
+            if(!string.IsNullOrEmpty(this._Options.StdErrFile))
+            {
+                string stdErrFilePath = this._Options.StdErrFile.Trim().ResolveToFullPath();
+                this._ExternalProgramExecutor.StandardErrorLineReceivedEvent += (sender, line) => this.AppendLineToOutputFile(stdErrFilePath, line);
+            }
+        }
+        /// <summary>
+        /// Appends a single already-resolved line to the given file. The write is serialized with a lock because the
+        /// standard-output-events and the standard-error-events can be raised concurrently on internal threads of the
+        /// <see cref="ExternalProgramExecutor"/>.
+        /// </summary>
+        private void AppendLineToOutputFile(string resolvedFilePath, string line)
+        {
+            lock(this._OutputFileWriteLock)
+            {
+                Utilities.EnsureFileExists(resolvedFilePath);
+                File.AppendAllLines(resolvedFilePath, new string[] { line }, new UTF8Encoding(false));
+            }
+        }
+        /// <summary>
+        /// Ensures that the given output-file exists even if the program produced no line on the corresponding stream,
+        /// so that the presence of the file does not depend on whether the program wrote anything.
+        /// </summary>
+        private static void EnsureOutputFileExists(string? file)
+        {
+            if(!string.IsNullOrEmpty(file))
+            {
+                Utilities.EnsureFileExists(file.Trim().ResolveToFullPath());
+            }
+        }
         private int ProgramExecutionResultHandler(ExternalProgramExecutor externalProgramExecutor, RunCLI options, Guid executionId, string commandLineExecutionAsString)
         {
             try
@@ -215,8 +291,11 @@ namespace Epew.Core.Runner
                 {
                     result = externalProgramExecutor.ExitCode;
                 }
-                WriteToFile(options.StdOutFile, externalProgramExecutor.AllStdOutLines);
-                WriteToFile(options.StdErrFile, externalProgramExecutor.AllStdErrLines);
+                // The standard-output-lines and standard-error-lines were already written incrementally during the
+                // execution (see RegisterLiveOutputFileWriting). Here only the existence of the files is ensured so that
+                // an empty file is still created when the program produced no output on the respective stream.
+                EnsureOutputFileExists(options.StdOutFile);
+                EnsureOutputFileExists(options.StdErrFile);
                 WriteNumberToFile(options.Verbosity, executionId, this._Title, commandLineExecutionAsString, result, "exit-code", options.ExitCodeFile);
                 return result;
             }
