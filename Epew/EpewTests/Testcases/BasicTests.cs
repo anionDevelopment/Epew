@@ -271,6 +271,41 @@ namespace Epew.Tests.Testcases
 
         [TestMethod]
         [TestProperty(nameof(GRYLibrary.Core.Misc.TestKind), nameof(GRYLibrary.Core.Misc.TestKind.IntegrationTest))]
+        public void EchoWritesStdOutToFileExactlyOnceWhenDashOSwitchIsSet()
+        {
+            // arrange
+            // Since the standard-output is written line-by-line while the program is still running (live) and the file
+            // is only ensured to exist afterwards, each line must appear exactly once and must not be written a second
+            // time at the end of the execution.
+            string stdOutFilePath = Path.Combine(Path.GetTempPath(), $"epew-stdout-exactlyonce-test-{Guid.NewGuid():N}.txt");
+            string output = "stdout-exactly-once-test";
+            string[] arguments = new string[] { "--Program", "echo", "--Argument", output, "-o", stdOutFilePath };
+            ProgramStarter pe = new ProgramStarter();
+
+            try
+            {
+                // act
+                int result = pe.Main(arguments);
+
+                // assert
+                Assert.AreEqual(0, result);
+                Assert.IsTrue(File.Exists(stdOutFilePath),
+                    $"The -o switch (StdOutFile) does not appear to be applied: expected file '{stdOutFilePath}' was not created.");
+                string[] nonEmptyLines = Array.FindAll(File.ReadAllLines(stdOutFilePath, new UTF8Encoding(false)), line => !string.IsNullOrWhiteSpace(line));
+                CollectionAssert.AreEqual(new string[] { output }, nonEmptyLines,
+                    $"The -o switch (StdOutFile) must contain each standard-output-line exactly once. Actual non-empty lines: '{string.Join("|", nonEmptyLines)}'.");
+            }
+            finally
+            {
+                if(File.Exists(stdOutFilePath))
+                {
+                    File.Delete(stdOutFilePath);
+                }
+            }
+        }
+
+        [TestMethod]
+        [TestProperty(nameof(GRYLibrary.Core.Misc.TestKind), nameof(GRYLibrary.Core.Misc.TestKind.IntegrationTest))]
         public void EchoWritesExitCodeToFileWhenDashXSwitchIsSet()
         {
             // arrange
