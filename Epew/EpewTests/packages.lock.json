@@ -10,9 +10,9 @@
       },
       "GRYLibrary": {
         "type": "Direct",
-        "requested": "[2.1.13, 2.1.13]",
-        "resolved": "2.1.13",
-        "contentHash": "4jx4HL2++zrM7YAfkCgfg98mKdc54qB+uD7L3JcgDHV+gkO6/dGEHGwnTKaAiCIaWx0Rg5uUS7P935jhX/Z5rg=="
+        "requested": "[2.1.16, 2.1.16]",
+        "resolved": "2.1.16",
+        "contentHash": "FKNBgg/RFcVCGnd8Ui2qjJLWlYndvl7Xh033Ck+/+cm24biSY5ZTPgQC+YvrkMEGvkn0H/84X7EycqCEmjlFag=="
       },
       "Microsoft.CodeCoverage": {
         "type": "Direct",
@@ -231,7 +231,7 @@
         "type": "Project",
         "dependencies": {
           "CommandLineParser": "[2.9.1, 2.9.1]",
-          "GRYLibrary": "[2.1.14, )",
+          "GRYLibrary": "[2.1.16, 2.1.16]",
           "Microsoft.AspNetCore.OpenApi": "[10.0.13, 10.0.13]",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.13, 10.0.13]",
           "Newtonsoft.Json": "[13.0.4, 13.0.4]",

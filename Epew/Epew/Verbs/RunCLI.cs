@@ -70,7 +70,7 @@ namespace Epew.Core.Verbs
         [Option('h', nameof(HideConsoleWindow), Required = false, HelpText = "Hide console window", Default = false)]
         public bool HideConsoleWindow { get; set; }
 
-        [Option(nameof(EnvironmentVariable), Required = false, HelpText = "Environment-variable for the executed program, given as 'Name=Value'. The variable is applied to the started program on top of the inherited environment (it defines a new variable or overrides an inherited one). This option can be given multiple times to define several variables.")]
+        [Option(nameof(EnvironmentVariable), Required = false, HelpText = "Environment-variable for the executed program, given as 'Name=Value'. The variable is applied to the started program on top of the inherited environment (it defines a new variable or overrides an inherited one). To define several variables, list them separated by spaces after a single '--" + nameof(EnvironmentVariable) + "', for example '--" + nameof(EnvironmentVariable) + " PYTHONUTF8=1 LANG=C'.")]
         public IEnumerable<string> EnvironmentVariable { get; set; } = new List<string>();
 
         public override void Accept(IVerbBaseVisitor visitor)
