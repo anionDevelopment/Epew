@@ -89,7 +89,7 @@ namespace Epew.Core.Runner
                     }
                     else
                     {
-                        throw new ArgumentException($"The specified workingdirectory '{this._Options.Workingdirectory}' does not exist.");
+                        throw new ArgumentException($"The specified working directory '{this._Options.Workingdirectory}' does not exist.");
                     }
                 }
                 if(string.IsNullOrWhiteSpace(this._Options.Program))

@@ -55,7 +55,7 @@ Copyright (C) 2020 Marius Göcke
   -b, --ArgumentIsBase64Encoded     (Default: false) Specifies whether Argument
                                     is base64-encoded
 
-  -w, --Workingdirectory            Workingdirectory for the program which
+  -w, --Workingdirectory            Working directory for the program which
                                     should be executed
 
   -v, --Verbosity                   (Default: Full) Verbosity of epew
@@ -67,8 +67,8 @@ Copyright (C) 2020 Marius Göcke
   -f, --LogFile                     Logfile for epew
 
   -m, --MaximalLogFileSize          (Default: 0) When the log-file-size will be
-                                    larger MaximalLogFileSize then the log-file
-                                    will be rotated.
+                                    larger than MaximalLogFileSize then the
+                                    log-file will be rotated.
 
   -o, --StdOutFile                  File for the stdout of the executed program
 
@@ -81,7 +81,7 @@ Copyright (C) 2020 Marius Göcke
                                     program
 
   -d, --TimeoutInMilliseconds       (Default: 2147483647) Maximal duration of
-                                    the execution process before it will by
+                                    the execution process before it will be
                                     aborted by epew
 
   -t, --Title                       Title for the execution-process
@@ -143,7 +143,7 @@ See the [Changelog-folder](./Other/Resources/Changelog).
 
 Contributions are always welcome.
 
-This product has the contribution-requirements defines by [DefaultOpenSourceContributionProcess](https://projects.aniondev.de/PublicProjects/Common/ProjectTemplates/-/blob/main/Conventions/Contributing/DefaultOpenSourceContributionProcess/DefaultOpenSourceContributionProcess.md).
+This product has the contribution-requirements defined by [DefaultOpenSourceContributionProcess](https://projects.aniondev.de/PublicProjects/Common/ProjectTemplates/-/blob/main/Conventions/Contributing/DefaultOpenSourceContributionProcess/DefaultOpenSourceContributionProcess.md).
 
 ## Repository-structure
 
